@@ -9,8 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    
-      
     steps:
       - name: Checkout Kernel Source
         uses: actions/checkout@v4
@@ -18,37 +16,27 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Download Clang & AnyKernel3
+      - name: Install Compiler & Tools
         run: |
-          sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev lld llvm python3 python-is-python3 unzip wget zip zstd
-        
-          git config --global --add safe.directory '*'
-          mkdir -p $HOME/clang
-          curl -s https://github.com | grep "browser_download_url.*tar.gz" | cut -d '"' -f 4 | wget -qi - -O clang.tar.gz
-          tar -xzf clang.tar.gz -C $HOME/clang
-          rm clang.tar.gz
-          git clone --depth=1 https://github.com AnyKernel3
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential clang ccache curl flex git libelf-dev libssl-dev lld llvm python3 python-is-python3 unzip wget zip zstd
 
       - name: Build Kernel Image (QGKI)
         run: |
-          export PATH="$HOME/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
           make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/lahaina-qgki_defconfig vendor/xiaomi/vili.config
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image dtbs
 
-      - name: Package Zip
+      - name: Package Kernel Zip
         run: |
-          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
-          sed -i 's/block=\/dev\/block\/platform\/omap\/omap_hsmmc.0\/by-name\/boot;/block=auto;/g' AnyKernel3/anykernel.sh
-          sed -i 's/is_slot_device=0;/is_slot_device=1;/g' AnyKernel3/anykernel.sh
-          cp out/arch/arm64/boot/Image AnyKernel3/
-          cat out/arch/arm64/boot/dts/vendor/qcom/*.dtb > AnyKernel3/dtb 2>/dev/null || true
-          cd AnyKernel3 && zip -r9 ../QGKI-Vili-OC900-KSU.zip * -x .git README.md *placeholder
+          mkdir -p out_zip
+          cp out/arch/arm64/boot/Image out_zip/
+          cat out/arch/arm64/boot/dts/vendor/qcom/*.dtb > out_zip/dtb 2>/dev/null || true
+          cd out_zip && zip -r9 ../QGKI-Vili-OC900-KSU.zip *
 
       - name: Upload Kernel Zip
         uses: actions/upload-artifact@v4
         with:
           name: QGKI-Vili-OC900-KSU
           path: QGKI-Vili-OC900-KSU.zip
-          
