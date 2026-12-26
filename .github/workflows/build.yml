@@ -25,9 +25,9 @@ jobs:
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
-          XIAOMI_CFG=$(cd arch/arm64/configs && find vendor -name "*vili*" | sort)
-          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/lahaina-qgki_defconfig $XIAOMI_CFG
-
+          ./scripts/gki/generate_defconfig.sh vendor/lahaina-qgki_defconfig
+          mkdir -p out && cp arch/arm64/configs/vendor/lahaina-qgki_defconfig out/.config
+          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 olddefconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image dtbs
 
       - name: Package Kernel Zip
@@ -42,3 +42,4 @@ jobs:
         with:
           name: QGKI-Vili-OC900-KSU
           path: QGKI-Vili-OC900-KSU.zip
+          
