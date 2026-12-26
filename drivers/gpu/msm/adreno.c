@@ -1196,7 +1196,8 @@ static int adreno_read_speed_bin_legacy(struct platform_device *pdev)
 	adreno_efuse_read_u32(bin[0], &val);
 	adreno_efuse_unmap();
 
-	return (val & bin[1]) >> bin[2];
+	return 1;
+	
 }
 
 /* Read the efuse through the new and fancy nvmem method */
@@ -1225,7 +1226,8 @@ static int adreno_read_speed_bin(struct platform_device *pdev)
 	memcpy(&val, buf, min(len, sizeof(val)));
 	kfree(buf);
 
-	return val;
+	return 1;
+
 }
 
 static int adreno_read_gpu_model_fuse(struct platform_device *pdev)
