@@ -9,8 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    container:
-      image: zycromerz/docker:latest
+    
+      
     steps:
       - name: Checkout Kernel Source
         uses: actions/checkout@v4
@@ -20,6 +20,8 @@ jobs:
 
       - name: Download Clang & AnyKernel3
         run: |
+          sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev lld llvm python3 python-is-python3 unzip wget zip zstd
+        
           git config --global --add safe.directory '*'
           mkdir -p $HOME/clang
           curl -s https://github.com | grep "browser_download_url.*tar.gz" | cut -d '"' -f 4 | wget -qi - -O clang.tar.gz
